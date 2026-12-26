@@ -263,7 +263,7 @@
                 <button onclick="removeTemplate()" class="no-scratch bg-orange-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ Şablonu Sil</button>
                 <button onclick="clearCanvas(true)" class="bg-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🧹 Temizle</button>
                 <button onclick="swapSides()" class="split-only bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg text-xs font-bold">🔄 Yer Değiştir</button>
-                <button onclick="finishDrawing()" class="bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 rounded-lg text-xs font-bold">🏁 Bitirdik</button>
+                <button onclick="finishDrawing()" class="finish-btn bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 rounded-lg text-xs font-bold">🏁 Bitir</button>
             </div>
 
             <button id="menu-btn" onclick="toggleMenu()" class="bg-slate-700 px-3 py-2 rounded-lg font-bold text-sm shrink-0">☰ Menü</button>
@@ -279,7 +279,7 @@
                 <button onclick="closeMenu();openTemplateModal()" class="no-scratch w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">✨ Şablon Seç</button>
                 <button onclick="closeMenu();openSizeModal()" class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">📐 Tuval Boyutu</button>
                 <button onclick="closeMenu();swapSides()" class="split-only-block w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">🔄 Yer Değiştir</button>
-                <button onclick="closeMenu();finishDrawing()" class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold text-emerald-400">🏁 Bitirdik</button>
+                <button onclick="closeMenu();finishDrawing()" class="finish-btn w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold text-emerald-400">🏁 Bitir</button>
                 <div class="border-t border-slate-700 my-1"></div>
                 <button onclick="closeMenu();removeTemplate()" class="no-scratch w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold text-orange-400">🗑️ Şablonu Kaldır</button>
                 <button onclick="closeMenu();clearCanvas(true)" class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold text-red-400">🧹 Çizimi Temizle</button>
@@ -364,8 +364,8 @@
     </div>
 
     <!-- Harici JavaScript Dosyası -->
-    <script src="templates.js?v=50"></script>
-    <script src="app.js?v=50"></script>
+    <script src="templates.js?v=52"></script>
+    <script src="app.js?v=52"></script>
 <script>if (new URLSearchParams(location.search).has('reklam')) document.body.classList.add('ads-on');   // önizleme: adres sonuna ?reklam</script>
 </body>
 </html>

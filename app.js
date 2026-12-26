@@ -32,6 +32,7 @@ let myStroke = null, remoteStroke = null, isDrawing = false, lastRaw = null;
 let remoteCursor = null, cursorTimer = 0, lastCursorSent = 0, lastPtr = null;
 let myName = '', peerName = '';
 let finished = false, swapped = false, revealed = false;
+let myDone = false, peerDone = false;
 let lastRoomID = '', reconnecting = false, reconnectTries = 0, rejoinPending = false;
 let linkState = 'down', lastRx = 0, hbTimer = 0;   // bağlantı: 'down' | 'up' | 'lost'   // resim bitirildi mi / bölünmüş modda taraflar değişti mi
 let pending = [], flushTimer = null;
@@ -216,6 +217,7 @@ function notify(text) {                                 // durum çubuğunda kı
 
 // Ayırıcı çizgi, soluk karşı yarı ve isim etiketleri (ekran koordinatında, zoom'la birlikte hareket eder)
 function updateSplitOverlay() {
+    updateDoneButtons();
     const on = gameMode === 'split' && !finished;
     ['split-dim', 'split-line', 'split-label-h', 'split-label-g'].forEach(id => { $(id).style.display = on ? 'block' : 'none'; });
     if (!on) return;
@@ -258,15 +260,48 @@ function applySwap(v) {
 
 // Bitirdik (iki tarafın onayıyla): çizim kilitlenir, tamamlanmış resim gösterilir
 function setFinished(v) {
+    if (!v) myDone = peerDone = false;
     finished = v;
     revealed = v;                                    // bitirilince arkadaşının yarısı açılır, devam edilince tekrar kapanır
     $('finish-bar').classList.toggle('hidden', !v);
     if (v) { cancelStroke(); closeToolbar(); }
     updateSplitOverlay();
 }
-function finishDrawing() {
-    requestAction('finish', () => { setFinished(true); send({ type: 'finish_apply' }); }, true);
+
+// Tüm modlarda: herkes kendi "Bitirdim"ini verir, ikisi de verince resim kilitlenir ve açılır
+function updateDoneButtons() {
+    const text = myDone ? '⏳ Bitirdim ✓' : '🏁 Bitir';
+    document.querySelectorAll('.finish-btn').forEach(b => { b.textContent = text; });
 }
+function resetDone() { myDone = peerDone = false; updateDoneButtons(); }
+function checkBothDone() {
+    updateDoneButtons();
+    if (myDone && peerDone && !finished) setFinished(true);
+}
+function popNotice(text) {                               // mesajlar gibi kayan kısa bildirim
+    const pop = document.createElement('div');
+    pop.className = 'chat-pop';
+    pop.textContent = text;
+    pop.style.top = belowTopBar() + 'px';
+    $('react-layer').appendChild(pop);
+    setTimeout(() => pop.remove(), 4500);
+}
+function receiveDone(done) {
+    peerDone = done;
+    const who = peerName || 'Arkadaşın';
+    popNotice(who + (done ? ' resmini bitirdi 🏁' : ' boyamaya devam ediyor ✏️'));
+    checkBothDone();
+}
+function toggleDone() {
+    if (finished) return;
+    if (linkState !== 'up') { notify('Arkadaşın bağlı değil'); return; }
+    myDone = !myDone;
+    send({ type: 'done', done: myDone });
+    if (myDone && !peerDone) notify('Arkadaşının bitirmesi bekleniyor. Vazgeçmek için tekrar bas.');
+    checkBothDone();
+}
+
+function finishDrawing() { toggleDone(); }
 function resumeDrawing() {
     setFinished(false);
     send({ type: 'finish_resume' });
@@ -1283,7 +1318,7 @@ function redo() {
 }
 
 // ---------- Temizle (karşı tarafın onayıyla) ----------
-function doClear() { strokes = []; myRedo = []; renderAll(); }
+function doClear() { strokes = []; myRedo = []; resetDone(); renderAll(); }
 
 // Uygulama içi onay penceresi (tarayıcının kendi confirm kutusu yerine)
 function askConfirm(title, text, okLabel = 'Onayla', cancelLabel = 'Vazgeç') {
@@ -1421,6 +1456,9 @@ function handleData(d) {
         case 'finish_apply':
             setFinished(true);
             break;
+        case 'done':
+            receiveDone(!!d.done);
+            break;
         case 'finish_resume':
             setFinished(false);
             break;
@@ -1492,6 +1530,7 @@ function handleData(d) {
 function setCanvasSize(w, h) {
     LW = w; LH = h;
     if (finished) setFinished(false);
+    resetDone();
     revealed = false;
     $('sizePicker').max = Math.max(30, Math.round(Math.max(w, h) / 25));
     strokes = []; myRedo = [];
@@ -1969,6 +2008,7 @@ const PING_EVERY = 8000, DEAD_AFTER = 30000, MAX_REJOIN = 8;
 
 function linkOpened() {
     linkState = 'up';
+    if (!finished) resetDone();                           // kopma sonrası iki taraf da yeniden basar
     lastRx = performance.now();
     clearInterval(hbTimer);
     hbTimer = setInterval(() => {                         // düzenli küçük mesaj: ağ bağlantıyı boşta sanıp kapatmasın
