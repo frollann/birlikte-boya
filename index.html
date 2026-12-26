@@ -195,12 +195,16 @@
     </div>
 
     <!-- ŞABLON SEÇİM PENCERESİ -->
+    <input type="file" id="imageLoader" accept="image/*" class="hidden">
     <div id="template-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
         <div class="bg-slate-800 p-5 rounded-2xl border border-slate-700 w-[92vw] max-w-md max-h-[90vh] overflow-y-auto flex flex-col gap-3 shadow-2xl">
             <h2 class="text-lg font-bold text-pink-400 text-center">Şablon Seç</h2>
             <div id="template-tabs" class="flex gap-1.5 justify-center flex-wrap"></div>
             <div id="template-grid" class="grid grid-cols-2 gap-3"></div>
-            <button onclick="closeTemplateModal()" class="text-slate-400 hover:text-white text-sm p-1">Vazgeç</button>
+            <div class="flex gap-2">
+                <button onclick="closeTemplateModal();document.getElementById('imageLoader').click()" class="flex-1 bg-pink-600 hover:bg-pink-500 p-2.5 rounded-xl font-bold text-sm">📁 Kendin yükle</button>
+                <button onclick="closeTemplateModal()" class="flex-1 bg-slate-700 hover:bg-slate-600 p-2.5 rounded-xl font-bold text-sm">Vazgeç</button>
+            </div>
         </div>
     </div>
 
@@ -256,9 +260,6 @@
             <div id="desktop-bar" class="flex items-center gap-1.5 shrink-0">
                 <button onclick="openSizeModal()" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold text-slate-200 text-xs">📐 Boyut</button>
                 <button onclick="openTemplateModal()" class="no-scratch bg-gradient-to-r from-pink-600 to-purple-600 px-2.5 py-1 rounded-lg font-bold text-white text-xs">✨ Şablon</button>
-                <label class="no-scratch bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold cursor-pointer text-slate-200 text-xs">
-                    📁 Yükle <input type="file" id="imageLoader" accept="image/*" class="hidden">
-                </label>
                 <button onclick="removeTemplate()" class="no-scratch bg-orange-600 px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ Şablonu Sil</button>
                 <button onclick="clearCanvas(true)" class="bg-red-600 px-2.5 py-1 rounded-lg text-xs font-bold">🧹 Temizle</button>
                 <button onclick="swapSides()" class="split-only bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg text-xs font-bold">🔄 Yer Değiştir</button>
@@ -276,7 +277,6 @@
                     </div>
                 </details>
                 <button onclick="closeMenu();openTemplateModal()" class="no-scratch w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">✨ Şablon Seç</button>
-                <button onclick="closeMenu();document.getElementById('imageLoader').click()" class="no-scratch w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">📁 Resim Yükle</button>
                 <button onclick="closeMenu();openSizeModal()" class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">📐 Tuval Boyutu</button>
                 <button onclick="closeMenu();swapSides()" class="split-only-block w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">🔄 Yer Değiştir</button>
                 <button onclick="closeMenu();finishDrawing()" class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold text-emerald-400">🏁 Bitirdik</button>
@@ -364,8 +364,8 @@
     </div>
 
     <!-- Harici JavaScript Dosyası -->
-    <script src="templates.js?v=49"></script>
-    <script src="app.js?v=49"></script>
+    <script src="templates.js?v=50"></script>
+    <script src="app.js?v=50"></script>
 <script>if (new URLSearchParams(location.search).has('reklam')) document.body.classList.add('ads-on');   // önizleme: adres sonuna ?reklam</script>
 </body>
 </html>
