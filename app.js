@@ -430,7 +430,18 @@ function warmRegionMap() {
 }
 
 // Çizgiler arasında kalan minik kapalı boşluklar (beyaz noktalar) komşu büyük bölgeye katılır
-const TINY_AREA = 0.0004, REACH = 12;        // harita alanına oran; çizgi üstünden en fazla kaç piksel atlanır
+const TINY_AREA = 0.000004, REACH = 12, SLIVER = 3;        // harita alanına oran; çizgi üstünden en fazla kaç piksel atlanır
+
+// Yalnız çok ince kırıntılar katılır: içine (2·SLIVER+1) piksellik kare sığan bölge gerçek bir boyama alanıdır
+function isSliver(R, t) {
+    const { w, labels, info } = R, b = info[t], n = SLIVER;
+    for (let y = b.minY + n; y <= b.maxY - n; y++) for (let x = b.minX + n; x <= b.maxX - n; x++) {
+        let full = true;
+        for (let dy = -n; dy <= n && full; dy++) for (let dx = -n; dx <= n; dx++) if (labels[(y + dy) * w + x + dx] !== t) { full = false; break; }
+        if (full) return false;
+    }
+    return true;
+}
 
 function tinyNeighbours(R, id) {
     const { w, h, line, labels, info } = R;
@@ -450,7 +461,7 @@ function tinyNeighbours(R, id) {
             for (const n of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]) {
                 if (n < 0 || seen.has(n)) continue;
                 if (line[n]) { seen.add(n); next.push(n); }
-                else if (labels[n] !== id && R.area[labels[n]] <= limit) ids.add(labels[n]);
+                else if (labels[n] !== id && !ids.has(labels[n]) && R.area[labels[n]] <= limit && isSliver(R, labels[n])) ids.add(labels[n]);
             }
         }
         front = next;
