@@ -1080,7 +1080,7 @@ const STATUS_MIN = 300;   // durum yazısına ayrılan en az genişlik (px)
 function layoutTopBar() {
     const bar = $('top-bar');
     bar.classList.remove('compact');                 // önce tam hâlini dene, genişliğini ölç
-    const need = $('desktop-bar').offsetWidth + $('react-btn').offsetWidth + $('chat-btn').offsetWidth + STATUS_MIN + 48;
+    const need = $('desktop-bar').offsetWidth + $('react-btn').offsetWidth + $('chat-btn').offsetWidth + $('room-top').offsetWidth + STATUS_MIN + 48;
     bar.classList.toggle('compact', bar.clientWidth < need);   // sığmıyorsa menüye geç
 }
 window.addEventListener('load', layoutTopBar);
@@ -1500,6 +1500,50 @@ function removeTemplate() {
 }
 
 // ---------- İndirme (şablon çözünürlüğünde) ----------
+// ---------- Süslü çerçeve (resmin dışına eklenir, çizimi kapatmaz) ----------
+function heartPath(c, r) {
+    c.moveTo(0, r * 0.9);
+    c.bezierCurveTo(-r * 1.6, -r * 0.2, -r * 0.7, -r * 1.3, 0, -r * 0.4);
+    c.bezierCurveTo(r * 0.7, -r * 1.3, r * 1.6, -r * 0.2, 0, r * 0.9);
+}
+function starPath(c, r) {
+    for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? r * 0.45 : r;
+        c.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+    }
+    c.closePath();
+}
+function addFrame(img, style) {
+    const W = img.width, H = img.height, m = Math.round(Math.min(W, H) * 0.07);
+    const out = document.createElement('canvas');
+    out.width = W + 2 * m; out.height = H + 2 * m;
+    const c = out.getContext('2d');
+    c.fillStyle = { gold: '#7a5a12', heart: '#ffe4ef', star: '#1e2a5a', flower: '#e8f6e4' }[style];
+    c.fillRect(0, 0, out.width, out.height);
+    c.drawImage(img, m, m);
+    const line = (inset, width, color) => { c.lineWidth = width; c.strokeStyle = color; c.strokeRect(inset, inset, out.width - 2 * inset, out.height - 2 * inset); };
+    if (style === 'gold') {
+        line(m * 0.18, m * 0.16, '#f6d365'); line(m * 0.5, m * 0.3, '#d4a72c'); line(m * 0.88, m * 0.14, '#f6d365');
+        return out;
+    }
+    line(m * 0.94, m * 0.08, { heart: '#ec4899', star: '#facc15', flower: '#4d9a45' }[style]);
+    const nx = Math.round((out.width - m) / (m * 1.1)), ny = Math.round((out.height - m) / (m * 1.1)), spots = [];
+    for (let i = 0; i <= nx; i++) { const x = m / 2 + i * (out.width - m) / nx; spots.push([x, m / 2], [x, out.height - m / 2]); }
+    for (let i = 1; i < ny; i++) { const y = m / 2 + i * (out.height - m) / ny; spots.push([m / 2, y], [out.width - m / 2, y]); }
+    spots.forEach(([x, y], i) => {
+        const r = m * (i % 4 < 2 ? 0.34 : 0.26);
+        c.save(); c.translate(x, y); c.beginPath();
+        if (style === 'flower') {
+            c.fillStyle = i % 4 < 2 ? '#f472b6' : '#a78bfa';
+            for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, px = Math.cos(a) * r * 0.6, py = Math.sin(a) * r * 0.6; c.moveTo(px + r * 0.45, py); c.arc(px, py, r * 0.45, 0, Math.PI * 2); }
+            c.fill(); c.beginPath(); c.fillStyle = '#facc15'; c.arc(0, 0, r * 0.4, 0, Math.PI * 2);
+        } else if (style === 'heart') { c.fillStyle = i % 4 < 2 ? '#ec4899' : '#fb7185'; heartPath(c, r); }
+        else { c.fillStyle = i % 4 < 2 ? '#facc15' : '#fef9c3'; starPath(c, r * 1.1); }
+        c.fill(); c.restore();
+    });
+    return out;
+}
+
 function downloadCanvas() {
     if (gameMode === 'split' && !revealed) { notify('Bölünmüş modda resmi bitirince indirebilirsin'); return; }
     const srcW = templateSrc ? (templateSrc.naturalWidth || templateSrc.width) : 0;
@@ -1524,7 +1568,8 @@ function downloadCanvas() {
     const now = new Date(), z = (n) => String(n).padStart(2, '0');
     const stamp = `${now.getFullYear()}-${z(now.getMonth() + 1)}-${z(now.getDate())}_${z(now.getHours())}-${z(now.getMinutes())}`;
     a.download = `${scratch ? 'pastel-kazima' : 'birlikte-boya'}-${stamp}.png`;   // kazıma modunda ayrı ad + tarih/saat
-    a.href = out.toDataURL('image/png');
+    const frame = $('frame-select').value;              // ileride ödüllü reklam bu seçime bağlanacak
+    a.href = (frame ? addFrame(out, frame) : out).toDataURL('image/png');
     a.click();
 }
 
@@ -1938,6 +1983,7 @@ function startRejoin(reason) {
     if (reconnecting) return;
     reconnecting = true;
     reconnectTries = 0;
+    showRetry(false);
     $('status').innerText = 'Bağlantı koptu (' + reason + '), yeniden bağlanılıyor...';
     tryRejoin();
 }
@@ -1946,7 +1992,8 @@ function tryRejoin() {
     if (!reconnecting) return;
     if (reconnectTries >= MAX_REJOIN) {
         reconnecting = false;
-        $('status').innerText = 'Yeniden bağlanılamadı. Sayfayı yenileyip bağlantıyla tekrar katıl.';
+        $('status').innerText = 'Yeniden bağlanılamadı.';
+        showRetry(true);
         return;
     }
     reconnectTries++;
@@ -1956,6 +2003,15 @@ function tryRejoin() {
         () => { setTimeout(tryRejoin, 1500 * Math.min(reconnectTries, 4)); },          // olmadıysa biraz bekleyip tekrar
         () => { reconnecting = false; $('status').innerText = connectedStatus(); });
 }
+
+// 8 deneme de tutmazsa: elle "Tekrar dene" (sayfa yenilenmez, çizimler kaybolmaz)
+const retryShown = () => !$('retry-btn').classList.contains('hidden');
+function showRetry(on) {
+    $('retry-btn').classList.toggle('hidden', !on);
+    if (on) $('retry-btn').style.top = belowTopBar() + 'px';
+}
+function manualRetry() { startRejoin('tekrar deneniyor'); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && retryShown()) manualRetry(); });
 
 // Katılan taraf: odaya bağlanır (ilk giriş ve yeniden bağlanma aynı yolu kullanır)
 function openGuestLink(roomID, rejoin, onFail, onOpen) {
@@ -2013,10 +2069,20 @@ function generateRoomCode(length = 6) {
     return r;
 }
 
+// Host için oda kodu: tablet/bilgisayarda üst çubukta, telefonda menünün içinde
+function showRoomInfo() {
+    document.querySelectorAll('.room-code-box').forEach(box => box.classList.toggle('rc-off', myRole !== 'h'));
+    document.querySelectorAll('.room-code-text').forEach(el => { el.textContent = $('room-code-display').value; });
+}
+function roomInfoCopy(link) {
+    copyText(link ? roomLink() : $('room-code-display').value).then(() => notify(link ? 'Bağlantı kopyalandı' : 'Oda kodu kopyalandı'));
+}
+
 function showGame() {
     $('menu-screen').classList.add('hidden');
     $('room-modal').classList.add('hidden');
     $('game-screen').classList.remove('hidden');
+    showRoomInfo();
     setTimeout(() => { layoutTopBar(); resetZoom(); }, 50);
 }
 
@@ -2127,3 +2193,8 @@ if (urlRoom) {
     if (myName) joinRoom();
     else { $('link-hint').classList.remove('hidden'); $('name-input').focus(); }
 }
+
+// Üst çubuktaki oda kodu penceresi dışarı dokununca kapanır
+document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('#room-top')) document.getElementById('room-top').open = false;
+}, true);

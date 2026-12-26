@@ -19,6 +19,13 @@
             #palette button,#custom-color{width:2.4rem;height:2.4rem;padding:0}
             #sizePicker{width:9rem}
         }
+            .rc-off{display:none !important}
+        /* Üst çubuk: tüm düğmeler aynı yükseklik ve yazı boyutu */
+        #chat-btn,#react-btn,#menu-btn,#room-top>summary,#desktop-bar>button,#desktop-bar>label{height:2.25rem;padding-top:0;padding-bottom:0;font-size:.8rem;line-height:1;border-radius:.5rem;white-space:nowrap}
+        #desktop-bar>label,#room-top>summary{display:flex;align-items:center}
+        #chat-btn,#react-btn{width:2.5rem;padding-left:0;padding-right:0;font-size:1rem}
+        /* Geniş ekranda yan reklamlar 300×600 */
+        @media (min-width:1600px){.ad-side{width:300px !important}.ad-side .ad-placeholder{width:300px !important;font-size:0}.ad-side .ad-placeholder::after{content:"Reklam 300×600";font-size:11px}}
     </style>
     <style>
         /* Reklam yerleri: <body> etiketine "ads-on" sınıfı eklenince görünür */
@@ -77,6 +84,7 @@
         .react-bubble .e { font-size: 34px; line-height: 1; }
         .react-bubble .n { font-size: 10px; font-weight: 700; color: #e2e8f0; background: rgba(15,23,42,.85); padding: 0 6px; border-radius: 8px; }
     </style>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4665570644957579" crossorigin="anonymous"></script>
 </head>
 <body class="bg-slate-900 text-white flex flex-col items-center justify-center m-0 select-none overflow-hidden" style="height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)">
 
@@ -135,6 +143,7 @@
             <button onclick="sendChat()" class="rounded-lg bg-pink-600 px-3 font-semibold">Gönder</button>
         </div>
     </div>
+    <button id="retry-btn" onclick="manualRetry()" class="hidden fixed left-1/2 -translate-x-1/2 z-40 bg-pink-600 text-white font-bold text-sm rounded-xl px-4 py-2.5 shadow-2xl">🔄 Tekrar dene</button>
     <div id="react-layer" class="fixed inset-0 pointer-events-none z-[45] overflow-hidden"></div>
 
     <!-- RESMİ BOYAMA SAYFASINA ÇEVİR -->
@@ -165,6 +174,9 @@
     <div id="finish-bar" class="hidden fixed top-16 inset-x-2 z-40 flex justify-center pointer-events-none">
         <div class="pointer-events-auto bg-slate-800/95 border border-slate-700 rounded-2xl shadow-2xl px-4 py-3 flex flex-wrap items-center justify-center gap-3">
             <span class="text-sm font-bold text-pink-400">🎉 Resminiz tamamlandı!</span>
+            <select id="frame-select" aria-label="Çerçeve" class="bg-slate-700 rounded-xl px-2 py-2 text-xs font-bold">
+                <option value="">Çerçevesiz</option><option value="gold">✨ Altın</option><option value="heart">💗 Kalpli</option><option value="star">⭐ Yıldızlı</option><option value="flower">🌸 Çiçekli</option>
+            </select>
             <button onclick="downloadCanvas()" class="bg-purple-600 hover:bg-purple-500 px-3 py-2 rounded-xl text-xs font-bold">📥 İndir</button>
             <button onclick="resumeDrawing()" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-xl text-xs font-bold">✏️ Devam et</button>
         </div>
@@ -229,6 +241,16 @@
 
             <button id="chat-btn" onclick="toggleChat()" title="Sohbet" aria-label="Sohbet" class="relative ml-auto mr-1.5 shrink-0 bg-slate-700 hover:bg-slate-600 rounded-lg px-2.5 py-1">💬<span id="chat-badge" class="hidden absolute -top-1 -right-1 bg-pink-500 text-white text-[10px] font-bold rounded-full px-1"></span></button>
             <button id="react-btn" onclick="toggleReact()" title="Tepki gönder" aria-label="Tepki gönder" class="mr-1.5 shrink-0 bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 sm:py-1 rounded-lg text-base leading-5">😊</button>
+            <details id="room-top" class="room-code-box rc-off hidden sm:block relative shrink-0 mr-1.5">
+                <summary class="list-none cursor-pointer bg-slate-700 hover:bg-slate-600 rounded-lg px-2.5 py-1.5 text-sm font-bold whitespace-nowrap">🔑 Oda kodu</summary>
+                <div class="absolute right-0 top-full mt-2 w-52 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl pt-2 z-40">
+                    <div class="px-3 pb-3 pt-1 flex flex-col gap-2 items-center">
+                        <span class="room-code-text font-mono text-2xl tracking-widest text-yellow-400 select-text"></span>
+                        <button onclick="roomInfoCopy(false)" class="w-full bg-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold">📋 Kodu kopyala</button>
+                        <button onclick="roomInfoCopy(true)" class="w-full bg-pink-600 rounded-lg px-2.5 py-1.5 text-xs font-bold">🔗 Bağlantıyı kopyala</button>
+                    </div>
+                </div>
+            </details>
             <div id="react-pop" class="hidden absolute right-2 top-full mt-1 z-40 flex flex-wrap gap-1 max-w-[17rem] bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-2"></div>
 
             <div id="desktop-bar" class="flex items-center gap-1.5 shrink-0">
@@ -245,6 +267,14 @@
 
             <button id="menu-btn" onclick="toggleMenu()" class="bg-slate-700 px-3 py-2 rounded-lg font-bold text-sm shrink-0">☰ Menü</button>
             <div id="mobile-menu" class="hidden absolute right-2 top-full mt-1 w-60 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl p-1.5 z-40">
+                <details class="room-code-box rc-off sm:hidden">
+                    <summary class="cursor-pointer px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">🔑 Oda kodu</summary>
+                    <div class="px-3 pb-3 pt-1 flex flex-col gap-2 items-center">
+                        <span class="room-code-text font-mono text-2xl tracking-widest text-yellow-400 select-text"></span>
+                        <button onclick="roomInfoCopy(false)" class="w-full bg-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold">📋 Kodu kopyala</button>
+                        <button onclick="roomInfoCopy(true)" class="w-full bg-pink-600 rounded-lg px-2.5 py-1.5 text-xs font-bold">🔗 Bağlantıyı kopyala</button>
+                    </div>
+                </details>
                 <button onclick="closeMenu();openTemplateModal()" class="no-scratch w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">✨ Şablon Seç</button>
                 <button onclick="closeMenu();document.getElementById('imageLoader').click()" class="no-scratch w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">📁 Resim Yükle</button>
                 <button onclick="closeMenu();openSizeModal()" class="w-full text-left px-3 py-3 rounded-lg hover:bg-slate-700 text-sm font-semibold">📐 Tuval Boyutu</button>
@@ -334,8 +364,8 @@
     </div>
 
     <!-- Harici JavaScript Dosyası -->
-    <script src="templates.js?v=38"></script>
-    <script src="app.js?v=38"></script>
+    <script src="templates.js?v=46"></script>
+    <script src="app.js?v=46"></script>
 <script>if (new URLSearchParams(location.search).has('reklam')) document.body.classList.add('ads-on');   // önizleme: adres sonuna ?reklam</script>
 </body>
 </html>
