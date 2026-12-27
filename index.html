@@ -28,6 +28,8 @@
         #chat-btn,#react-btn{width:2.5rem;padding-left:0;padding-right:0;font-size:1rem}
         /* Geniş ekranda yan reklamlar 300×600 */
         @media (min-width:1600px){.ad-side{width:300px !important}.ad-side .ad-placeholder{width:300px !important;font-size:0}.ad-side .ad-placeholder::after{content:"Reklam 300×600";font-size:11px}}
+            .spark{display:inline-block;animation:spark 1.4s ease-in-out infinite}
+        @keyframes spark{0%,100%{transform:scale(.85);opacity:.6;filter:none}50%{transform:scale(1.35) rotate(15deg);opacity:1;filter:drop-shadow(0 0 6px #facc15)}}
     </style>
     <style>
         /* Reklam yerleri: <body> etiketine "ads-on" sınıfı eklenince görünür */
@@ -378,5 +380,29 @@
     <script src="templates.js?v=52"></script>
     <script src="app.js?v=52"></script>
 <script>if (new URLSearchParams(location.search).has('reklam')) document.body.classList.add('ads-on');   // önizleme: adres sonuna ?reklam</script>
+<div data-nosnippet id="welcome" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-2xl p-5 text-sm text-slate-200 flex flex-col gap-3">
+            <h2 class="text-lg font-bold text-pink-500 text-center">Başlamadan önce 🎨</h2>
+            <p>1️⃣ Adını yaz ve modunu seç.</p>
+            <p>2️⃣ Odayı oluştur.</p>
+            <p>3️⃣ Bağlantıyı veya kodu arkadaşına gönder.</p>
+            <p>4️⃣ Birlikte şablonları boyamaya başlayın! <span class="spark" aria-hidden="true">✨</span></p>
+            <label class="flex items-center gap-2 text-xs text-slate-400"><input type="checkbox" id="welcome-never" class="w-4 h-4"> Bir daha gösterme</label>
+            <button id="welcome-ok" class="bg-pink-600 hover:bg-pink-500 rounded-xl p-3 font-bold">Başlayalım</button>
+        </div>
+    </div>
+    <script>
+    // İlk ziyaret tanıtımı. Davet bağlantısıyla gelene gösterilmez.
+    (function () {
+        const box = document.getElementById('welcome');
+        let seen = false;
+        try { seen = localStorage.getItem('welcomeHidden') === '1'; } catch (_) {}
+        if (!seen && !new URLSearchParams(location.search).has('oda')) box.classList.remove('hidden');
+        document.getElementById('welcome-ok').onclick = function () {
+            if (document.getElementById('welcome-never').checked) { try { localStorage.setItem('welcomeHidden', '1'); } catch (_) {} }
+            box.classList.add('hidden');
+        };
+    })();
+    </script>
 </body>
 </html>
