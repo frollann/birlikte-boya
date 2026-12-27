@@ -1970,7 +1970,14 @@ function changeCanvasSize(w, h) {
 // Doğrudan bağlantı kurulamayan ağlar (mobil veri, kurumsal ağ, bazı Wi-Fi'lar) için TURN sunucusu gerekir.
 // Bir TURN sağlayıcısından aldığın bilgileri buraya yaz, örnek:
 // const TURN_SERVERS = [{ urls: 'turn:SUNUCU:3478', username: 'KULLANICI', credential: 'SIFRE' }];
-const TURN_SERVERS = [];
+// Metered TURN (ücretsiz kota). Bu bilgiler tarayıcıda herkese görünür; kota kötüye kullanılırsa panelden yenile.
+const TURN_USER = 'd62d4bb8dba64ec073f38803', TURN_PASS = 'zIWLhYqoC/Ul6Rfl';
+const TURN_SERVERS = [
+    'turn:global.relay.metered.ca:80',
+    'turn:global.relay.metered.ca:80?transport=tcp',
+    'turn:global.relay.metered.ca:443',
+    'turns:global.relay.metered.ca:443?transport=tcp'
+].map(urls => ({ urls, username: TURN_USER, credential: TURN_PASS }));
 
 const PEER_OPTIONS = {
     config: {
