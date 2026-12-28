@@ -522,6 +522,8 @@ function buildRegion(R, id) {
             for (let x = 0; x < bw; x++) {
                 const j = y * bw + x;
                 if (mask[j] || !line[(by + y) * w + bx + x]) continue;
+                const i = (by + y) * w + bx + x;            // ince çizginin öbür kenarına geçme: komşu alana taşar
+                if ([i - 1, i + 1, i - w, i + w].some(n => n >= 0 && n < w * h && !line[n] && !ids.has(labels[n]))) continue;
                 if ((x > 0 && mask[j - 1]) || (x < bw - 1 && mask[j + 1]) || (y > 0 && mask[j - bw]) || (y < bh - 1 && mask[j + bw])) next[j] = 1;
             }
         }
