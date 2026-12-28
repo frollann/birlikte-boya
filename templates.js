@@ -29,7 +29,6 @@ const templates = [
     { name: "", level: "zor", url: "sablonlar/zor-kalp.webp", thumb: "sablonlar/zor-kalp-kucuk.webp" },
     { name: "", level: "zor", url: "sablonlar/zor-kaplumbaga.webp", thumb: "sablonlar/zor-kaplumbaga-kucuk.webp" },
     { name: "", level: "zor", url: "sablonlar/zor-kus.webp", thumb: "sablonlar/zor-kus-kucuk.webp" },
-    { name: "", level: "zor", url: "sablonlar/zor-yelpaze.webp", thumb: "sablonlar/zor-yelpaze-kucuk.webp" },
     { name: "", level: "zor", url: "sablonlar/zor-yelpaze-1.webp", thumb: "sablonlar/zor-yelpaze-1-kucuk.webp" },
     { name: "", level: "zor", url: "sablonlar/zor-yelpaze-2.webp", thumb: "sablonlar/zor-yelpaze-2-kucuk.webp" },
     { name: "", level: "zor", url: "sablonlar/zor-yelpaze-3.webp", thumb: "sablonlar/zor-yelpaze-3-kucuk.webp" },
