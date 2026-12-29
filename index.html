@@ -141,6 +141,32 @@
         // Cihazda "hareketi azalt" açıksa kar yağmaz
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         let w = 0, h = 0, flakes = [], frame = 0, last = 0;
+        const STEP = 4, GROUND_MAX = 36, CARD_MAX = 11;   // birikme: sütun genişliği ve en fazla yükseklik (px)
+        let ground = [], card = [];
+
+        // Tanenin düştüğü yere küçük bir tümsek ekler
+        function pile(arr, x, amount, max) {
+            const c = Math.round(x / STEP);
+            for (let k = -3; k <= 3; k++) {
+                const i = c + k;
+                if (i >= 0 && i < arr.length) arr[i] = Math.min(max, arr[i] + amount * (1 - Math.abs(k) / 4));
+            }
+        }
+        // Birikintiyi (x0, taban) noktasından başlayarak çizer
+        function drawPile(arr, x0, width, base) {
+            ctx.globalAlpha = 0.92;
+            ctx.beginPath();
+            ctx.moveTo(x0, base);
+            for (let i = 0; i < arr.length; i++) {
+                const x = Math.min(i * STEP, width);
+                const edge = Math.min(1, x / 18, (width - x) / 18);   // uçlara doğru incelir
+                const smooth = ((arr[i - 1] || arr[i]) + 2 * arr[i] + (arr[i + 1] || arr[i])) / 4;
+                ctx.lineTo(x0 + x, base - smooth * Math.max(0, edge));
+            }
+            ctx.lineTo(x0 + width, base);
+            ctx.closePath();
+            ctx.fill();
+        }
 
         function newFlake(y) {
             const r = 1 + Math.random() * 2.5;                  // yarıçap
@@ -150,29 +176,49 @@
                      a: 0.35 + Math.random() * 0.5 };
         }
         function resize() {
+            const sameWidth = w === window.innerWidth;           // klavye açılınca birikinti silinmesin
             const d = window.devicePixelRatio || 1;
             w = window.innerWidth; h = window.innerHeight;
             cv.width = w * d; cv.height = h * d;
             ctx.setTransform(d, 0, 0, d, 0, 0);
             const n = Math.min(140, Math.round(w * h / 9000));  // telefonda az, geniş ekranda çok
             flakes = Array.from({ length: n }, () => newFlake(Math.random() * h));
+            if (!sameWidth) ground = new Array(Math.ceil(w / STEP) + 1).fill(0);
         }
         function draw(t) {
             const dt = Math.min((t - last) / 1000, 0.05) || 0;
             last = t;
             ctx.clearRect(0, 0, w, h);
             ctx.fillStyle = '#fff';
+            const box = menu.getBoundingClientRect();
+            const bins = Math.ceil(box.width / STEP) + 1;
+            if (card.length !== bins) card = new Array(bins).fill(0);
+            // Zamanla her yer yavaşça dolar, taneler de üstüne tümsek yapar
+            for (let i = 0; i < ground.length; i++) ground[i] = Math.min(GROUND_MAX, ground[i] + dt * 0.25);
             for (let i = 0; i < flakes.length; i++) {
                 const f = flakes[i];
+                const oldY = f.y;
                 f.y += f.v * dt;
                 f.p += dt;
                 f.x += Math.sin(f.p) * 12 * dt;
-                if (f.y > h + f.r) flakes[i] = newFlake(-f.r);
+                const onCard = f.x > box.left + 6 && f.x < box.right - 6 && oldY < box.top && f.y >= box.top;
+                if (onCard && Math.random() < 0.8) {             // bir kısmı kartın arkasından geçer
+                    pile(card, f.x - box.left, f.r * 0.7, CARD_MAX);
+                    flakes[i] = newFlake(-f.r);
+                    continue;
+                }
+                if (f.y >= h - (ground[Math.round(f.x / STEP)] || 0)) {
+                    pile(ground, f.x, f.r * 1.6, GROUND_MAX);
+                    flakes[i] = newFlake(-f.r);
+                    continue;
+                }
                 ctx.globalAlpha = f.a;
                 ctx.beginPath();
                 ctx.arc(f.x, f.y, f.r, 0, 6.2832);
                 ctx.fill();
             }
+            drawPile(ground, 0, w, h);
+            drawPile(card, box.left, box.width, box.top + 1);
             frame = requestAnimationFrame(draw);
         }
         // Oyun ekranına geçince animasyon tamamen durur (pil ve çizim hızı için)
@@ -435,8 +481,8 @@
     </div>
 
     <!-- Harici JavaScript Dosyası -->
-    <script src="templates.js?v=57"></script>
-    <script src="app.js?v=57"></script>
+    <script src="templates.js?v=58"></script>
+    <script src="app.js?v=58"></script>
 <script>if (new URLSearchParams(location.search).has('reklam')) document.body.classList.add('ads-on');   // önizleme: adres sonuna ?reklam</script>
 <div data-nosnippet id="welcome" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
         <div class="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-2xl p-5 text-sm text-slate-200 flex flex-col gap-3">
