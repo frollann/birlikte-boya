@@ -131,6 +131,64 @@
         </details>
     </div>
 
+    <!-- KAR YAĞIŞI (sadece giriş ekranında) -->
+    <canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
+    <style>#menu-screen{position:relative;z-index:1}</style>
+    <script>
+    (function () {
+        const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+        const menu = document.getElementById('menu-screen');
+        // Cihazda "hareketi azalt" açıksa kar yağmaz
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        let w = 0, h = 0, flakes = [], frame = 0, last = 0;
+
+        function newFlake(y) {
+            const r = 1 + Math.random() * 2.5;                  // yarıçap
+            return { x: Math.random() * w, y: y, r: r,
+                     v: 12 + r * 12,                            // büyük tane daha hızlı (px/sn)
+                     p: Math.random() * 6.28,                   // salınım fazı
+                     a: 0.35 + Math.random() * 0.5 };
+        }
+        function resize() {
+            const d = window.devicePixelRatio || 1;
+            w = window.innerWidth; h = window.innerHeight;
+            cv.width = w * d; cv.height = h * d;
+            ctx.setTransform(d, 0, 0, d, 0, 0);
+            const n = Math.min(140, Math.round(w * h / 9000));  // telefonda az, geniş ekranda çok
+            flakes = Array.from({ length: n }, () => newFlake(Math.random() * h));
+        }
+        function draw(t) {
+            const dt = Math.min((t - last) / 1000, 0.05) || 0;
+            last = t;
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#fff';
+            for (let i = 0; i < flakes.length; i++) {
+                const f = flakes[i];
+                f.y += f.v * dt;
+                f.p += dt;
+                f.x += Math.sin(f.p) * 12 * dt;
+                if (f.y > h + f.r) flakes[i] = newFlake(-f.r);
+                ctx.globalAlpha = f.a;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+                ctx.fill();
+            }
+            frame = requestAnimationFrame(draw);
+        }
+        // Oyun ekranına geçince animasyon tamamen durur (pil ve çizim hızı için)
+        function sync() {
+            const show = !menu.classList.contains('hidden');
+            cv.style.display = show ? 'block' : 'none';
+            if (show && !frame) frame = requestAnimationFrame(draw);
+            if (!show && frame) { cancelAnimationFrame(frame); frame = 0; }
+        }
+        window.addEventListener('resize', resize);
+        new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ['class'] });
+        resize();
+        sync();
+    })();
+    </script>
+
     <!-- ODA KURULUNCA ÇIKAN POP-UP -->
     <div data-nosnippet id="room-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
         <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 w-[90vw] max-w-sm text-center flex flex-col gap-4 shadow-2xl">
@@ -377,8 +435,8 @@
     </div>
 
     <!-- Harici JavaScript Dosyası -->
-    <script src="templates.js?v=56"></script>
-    <script src="app.js?v=56"></script>
+    <script src="templates.js?v=57"></script>
+    <script src="app.js?v=57"></script>
 <script>if (new URLSearchParams(location.search).has('reklam')) document.body.classList.add('ads-on');   // önizleme: adres sonuna ?reklam</script>
 <div data-nosnippet id="welcome" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
         <div class="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-2xl p-5 text-sm text-slate-200 flex flex-col gap-3">
