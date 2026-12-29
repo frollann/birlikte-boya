@@ -11,6 +11,8 @@ const templates = [
     { name: "", level: "orta", url: "sablonlar/orta-cicek-1.webp", thumb: "sablonlar/orta-cicek-1-kucuk.webp" },
     { name: "", level: "orta", url: "sablonlar/orta-cicek-2.webp", thumb: "sablonlar/orta-cicek-2-kucuk.webp" },
     { name: "", level: "orta", url: "sablonlar/orta-cicek-3.webp", thumb: "sablonlar/orta-cicek-3-kucuk.webp" },
+    { name: "", level: "orta", url: "sablonlar/orta-cicek-4.webp", thumb: "sablonlar/orta-cicek-4-kucuk.webp" },
+    { name: "", level: "orta", url: "sablonlar/orta-cicek-5.webp", thumb: "sablonlar/orta-cicek-5-kucuk.webp" },
     { name: "", level: "orta", url: "sablonlar/orta-fil.webp", thumb: "sablonlar/orta-fil-kucuk.webp" },
     { name: "", level: "orta", url: "sablonlar/orta-geometri.webp", thumb: "sablonlar/orta-geometri-kucuk.webp" },
     { name: "", level: "orta", url: "sablonlar/orta-geyik.webp", thumb: "sablonlar/orta-geyik-kucuk.webp" },
